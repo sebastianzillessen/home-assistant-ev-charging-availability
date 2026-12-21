@@ -53,12 +53,26 @@ class SwissEvChargingApi:
     async def async_get_master_data(self) -> dict[str, ChargingPoint]:
         """Download EVSEData and return a ``{evse_id: ChargingPoint}`` mapping."""
         payload = await self._async_fetch_json(EVSE_DATA_URL)
-        return parse_evse_data(payload)
+        points = parse_evse_data(payload)
+        if not points:
+            # The country-wide file always holds thousands of points; an empty
+            # one is an upstream export outage, not "no chargers in Switzerland".
+            raise SwissEvChargingApiError(
+                f"EVSEData feed at {EVSE_DATA_URL} contained no charging points"
+            )
+        return points
 
     async def async_get_status(self) -> dict[str, str]:
         """Download EVSEStatus and return a ``{evse_id: normalised_state}`` mapping."""
         payload = await self._async_fetch_json(EVSE_STATUS_URL)
-        return parse_evse_status(payload)
+        statuses = parse_evse_status(payload)
+        if not statuses:
+            # Treat an empty live file as a failed poll rather than silently
+            # marking every tracked station unknown.
+            raise SwissEvChargingApiError(
+                f"EVSEStatus feed at {EVSE_STATUS_URL} contained no statuses"
+            )
+        return statuses
 
     async def _async_fetch_json(self, url: str) -> dict:
         """Fetch and decode a JSON document, translating errors to a common type."""
