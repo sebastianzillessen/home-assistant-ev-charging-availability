@@ -16,6 +16,9 @@ lets Home Assistant record long-term statistics for occupancy analysis.
 
 No API key or registration is required.
 
+New here? See the **[typical use cases](docs/use-cases/README.md)** for
+ready-to-copy setups.
+
 ## How it works
 
 The SFOE publishes two country-wide JSON files in the OICP 2.3 format:
@@ -164,6 +167,19 @@ For each tracked charging point you get:
 - **"Is free" binary sensor**: on when the point is available — convenient for
   automations.
 
+## Typical use cases
+
+Step-by-step recipes with ready-to-copy automations and dashboard cards:
+
+- [Get notified when "your" charger is free](docs/use-cases/charger-becomes-free.md):
+  pin the charger near your flat or office and get a push message when it frees up.
+- [No wallbox at home](docs/use-cases/no-wallbox-at-home.md): a live map and list
+  of the free public chargers around your home.
+- [Check a charger before you leave](docs/use-cases/check-before-departure.md):
+  one tap (or your calendar) tells you whether the fast charger on your route is free.
+- [Learn when a charger is busy](docs/use-cases/occupancy-statistics.md): use the
+  recorded history to see at which times a charger is usually occupied.
+
 ## Showing the chargers on the map
 
 Because the availability sensor carries `latitude`/`longitude` attributes, each
@@ -238,7 +254,8 @@ is another alternative.
 
 ## Example automation
 
-Notify when a pinned charger becomes free:
+Notify when a pinned charger becomes free (more examples in the
+[typical use cases](docs/use-cases/README.md)):
 
 ```yaml
 automation:
