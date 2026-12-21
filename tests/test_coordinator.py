@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
+from homeassistant.helpers.update_coordinator import UpdateFailed
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -33,9 +34,12 @@ from custom_components.swiss_ev_charging.const import (
     CONF_RADIUS,
     CONF_TAG,
     DOMAIN,
+    EVSE_DATA_URL,
+    EVSE_STATUS_URL,
     MARKER_STYLE_GLYPH,
     MARKER_STYLE_OFF,
     MARKER_STYLE_PIP,
+    MASTER_REFRESH_INTERVAL,
     STATE_AVAILABLE,
     STATE_OCCUPIED,
     STATE_OUT_OF_SERVICE,
@@ -437,3 +441,69 @@ async def test_move_fallback_fills_unknown_states(hass) -> None:
     assert data["CH*ABC*E5"].state == STATE_UNKNOWN  # non-Move, still unknown
     assert coordinator.move_resolved_ids == ["CH*CCI*E1"]
     assert "CH*CCI*E1" not in coordinator.unmatched_ids
+
+
+def _patch_fetch(payloads: dict):
+    """Patch the raw HTTP fetch so the real API parsing and checks still run."""
+
+    async def _fetch(self, url):
+        return payloads[url]
+
+    return patch(
+        "custom_components.swiss_ev_charging.coordinator.SwissEvChargingApi"
+        "._async_fetch_json",
+        _fetch,
+    )
+
+
+@pytest.mark.asyncio
+async def test_empty_status_feed_fails_update(hass) -> None:
+    """An empty EVSEStatus file is a failed poll, not 'everything unknown'."""
+    entry = _make_entry(hass, {CONF_PINNED_EVSE_IDS: ["CH*ABC*E1001"]})
+    coordinator = SwissEvChargingCoordinator(hass, entry)
+
+    with _patch_fetch(
+        {
+            EVSE_DATA_URL: load_fixture("evse_data.json"),
+            EVSE_STATUS_URL: {"EVSEStatuses": []},
+        }
+    ), pytest.raises(UpdateFailed, match="no statuses"):
+        await coordinator._async_update_data()
+
+
+@pytest.mark.asyncio
+async def test_empty_master_feed_without_cache_fails_update(hass) -> None:
+    """With nothing cached, an empty EVSEData file surfaces as a failure."""
+    entry = _make_entry(hass, {CONF_PINNED_EVSE_IDS: ["CH*ABC*E1001"]})
+    coordinator = SwissEvChargingCoordinator(hass, entry)
+
+    with _patch_fetch(
+        {
+            EVSE_DATA_URL: {"EVSEData": []},
+            EVSE_STATUS_URL: load_fixture("evse_status.json"),
+        }
+    ), pytest.raises(UpdateFailed, match="no charging points"):
+        await coordinator._async_update_data()
+
+
+@pytest.mark.asyncio
+async def test_empty_master_feed_keeps_cached_master(hass) -> None:
+    """A stale-cache refresh that returns an empty EVSEData keeps the old data."""
+    entry = _make_entry(hass, {CONF_PINNED_EVSE_IDS: ["CH*ABC*E1001"]})
+    coordinator = SwissEvChargingCoordinator(hass, entry)
+    status = load_fixture("evse_status.json")
+
+    with _patch_fetch(
+        {EVSE_DATA_URL: load_fixture("evse_data.json"), EVSE_STATUS_URL: status}
+    ):
+        first = await coordinator._async_update_data()
+    cached = coordinator._master
+    assert first["CH*ABC*E1001"].point.name is not None
+
+    # Force the master data to look stale so the next poll re-downloads it.
+    coordinator._master_refreshed_at -= MASTER_REFRESH_INTERVAL
+    with _patch_fetch({EVSE_DATA_URL: {"EVSEData": []}, EVSE_STATUS_URL: status}):
+        second = await coordinator._async_update_data()
+
+    assert coordinator._master is cached
+    assert second["CH*ABC*E1001"].point.name == first["CH*ABC*E1001"].point.name
