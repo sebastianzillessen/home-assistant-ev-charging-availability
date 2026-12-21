@@ -2,40 +2,6 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "properties": {
     "EVSEStatuses": {
-      "items": {
-        "properties": {
-          "EVSEStatusRecord": {
-            "items": {
-              "properties": {
-                "EVSEStatus": {
-                  "type": "string"
-                },
-                "EvseID": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "EVSEStatus",
-                "EvseID"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "OperatorID": {
-            "type": "string"
-          },
-          "OperatorName": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "EVSEStatusRecord",
-          "OperatorID",
-          "OperatorName"
-        ],
-        "type": "object"
-      },
       "type": "array"
     }
   },
