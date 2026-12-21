@@ -15,11 +15,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.15"
+          python-version: "3.14"
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements_test.txt
+          # Re-resolve against Home Assistant's own pins. pip ignores them on a
+          # plain install, so e.g. a new habluetooth release can break the
+          # pytest-homeassistant-custom-component fixtures.
+          HA_CONSTRAINTS=$(python -c "import homeassistant, os; print(os.path.join(os.path.dirname(homeassistant.__file__), 'package_constraints.txt'))")
+          pip install -r requirements_test.txt -c "$HA_CONSTRAINTS"
       - name: Run live tests
         env:
           RUN_LIVE_TESTS: "1"
