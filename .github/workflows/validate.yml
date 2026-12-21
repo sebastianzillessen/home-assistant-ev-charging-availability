@@ -22,7 +22,5 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          # No ignores: the HACS default list requires every check to pass.
           # Brand images ship in custom_components/swiss_ev_charging/brand/.
-          # TODO: drop this once the GitHub repo topics are set; the HACS default
-          # list requires the action to pass without any ignore.
-          ignore: topics
