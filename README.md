@@ -16,6 +16,8 @@ lets Home Assistant record long-term statistics for occupancy analysis.
 
 No API key or registration is required.
 
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sebastianzillessen&repository=home-assistant-ev-charging-availability&category=integration)
+
 New here? See the **[typical use cases](docs/use-cases/README.md)** for
 ready-to-copy setups.
 
@@ -106,10 +108,22 @@ fragile results.
 
 ### HACS (recommended)
 
-1. In HACS → Integrations → ⋮ → *Custom repositories*, add
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sebastianzillessen&repository=home-assistant-ev-charging-availability&category=integration)
+
+1. Click the button above. It opens HACS in your Home Assistant and adds this
+   repository. (Without the button: HACS → ⋮ → *Custom repositories*, add
    `https://github.com/sebastianzillessen/home-assistant-ev-charging-availability`
-   as category **Integration**.
-2. Install **Swiss EV Charging (ich-tanke-strom)** and restart Home Assistant.
+   as type **Integration**.)
+2. Click **Download**, then restart Home Assistant.
+3. Add the integration:
+
+   [![Open your Home Assistant instance and start setting up Swiss EV Charging.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=swiss_ev_charging)
+
+   or go to **Settings → Devices & services → Add integration** and search for
+   **Swiss EV Charging**.
+
+The buttons need [My Home Assistant](https://my.home-assistant.io/) to know your
+instance; the first click asks for its address.
 
 ### Manual
 
