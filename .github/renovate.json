@@ -24,6 +24,11 @@
       "description": "Pin the (currently unpinned) test requirements so they can be tracked",
       "matchManagers": ["pip_requirements"],
       "rangeStrategy": "pin"
+    },
+    {
+      "description": "Keep CI on the Python version Home Assistant itself requires; bump it by hand when HA moves",
+      "matchDepNames": ["python"],
+      "enabled": false
     }
   ]
 }
